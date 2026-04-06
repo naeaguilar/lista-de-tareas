@@ -1,0 +1,13 @@
+# Archivos de compilación
+build/
+dist/
+
+# Ejecutables
+*.exe
+
+# PyInstaller
+*.spec
+
+# Python cache
+__pycache__/
+*.pyc

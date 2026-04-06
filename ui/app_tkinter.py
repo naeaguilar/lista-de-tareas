@@ -10,29 +10,38 @@ class AppTkinter:
 
         self.servicio = TareaServicio()
 
-        # Entrada
+        # =========================
+        # ENTRADA
+        # =========================
         self.entry = tk.Entry(root, width=40)
         self.entry.pack(pady=10)
 
-        # Evento teclado (ENTER)
+        # Evento teclado ENTER
         self.entry.bind("<Return>", self.agregar_tarea_evento)
 
-        # Lista
+        # =========================
+        # LISTA
+        # =========================
         self.lista = tk.Listbox(root, width=50)
         self.lista.pack(pady=10)
 
-        # Evento doble clic (ratón)
+        # Evento doble clic (mouse)
         self.lista.bind("<Double-1>", self.marcar_completada_evento)
 
-        # Botones
-        btn_agregar = tk.Button(root, text="Añadir Tarea", command=self.agregar_tarea)
-        btn_agregar.pack(pady=5)
+        # =========================
+        # BOTONES
+        # =========================
+        tk.Button(root, text="Añadir Tarea", command=self.agregar_tarea).pack(pady=5)
+        tk.Button(root, text="Marcar Completada", command=self.marcar_completada).pack(pady=5)
+        tk.Button(root, text="Eliminar", command=self.eliminar_tarea).pack(pady=5)
 
-        btn_completar = tk.Button(root, text="Marcar Completada", command=self.marcar_completada)
-        btn_completar.pack(pady=5)
-
-        btn_eliminar = tk.Button(root, text="Eliminar", command=self.eliminar_tarea)
-        btn_eliminar.pack(pady=5)
+        # =========================
+        # ATAJOS DE TECLADO (NUEVO)
+        # =========================
+        self.root.bind("c", self.marcar_completada_evento)
+        self.root.bind("d", self.eliminar_evento_teclado)
+        self.root.bind("<Delete>", self.eliminar_evento_teclado)
+        self.root.bind("<Escape>", self.salir_app)
 
     # =========================
     # EVENTOS
@@ -44,13 +53,20 @@ class AppTkinter:
     def marcar_completada_evento(self, event):
         self.marcar_completada()
 
+    def eliminar_evento_teclado(self, event):
+        self.eliminar_tarea()
+
+    def salir_app(self, event):
+        self.root.quit()
+
     # =========================
     # FUNCIONES
     # =========================
 
     def agregar_tarea(self):
         texto = self.entry.get()
-        if texto == "":
+
+        if texto.strip() == "":
             messagebox.showwarning("Aviso", "Escribe una tarea")
             return
 
@@ -81,11 +97,14 @@ class AppTkinter:
     def actualizar_lista(self):
         self.lista.delete(0, tk.END)
 
-        for tarea in self.servicio.obtener_tareas():
+        for i, tarea in enumerate(self.servicio.obtener_tareas()):
             texto = tarea.descripcion
 
-            # Feedback visual
+            # Feedback visual mejorado
             if tarea.completada:
-                texto = "[Hecho] " + texto
-
-            self.lista.insert(tk.END, texto)
+                texto = "✔ " + texto
+                self.lista.insert(tk.END, texto)
+                self.lista.itemconfig(i, fg="gray")
+            else:
+                texto = "✗ " + texto
+                self.lista.insert(tk.END, texto)
